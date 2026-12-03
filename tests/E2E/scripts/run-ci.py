@@ -42,7 +42,8 @@ def status(suite, token, branch=None):
     query = '?' + urllib.parse.urlencode({'branchName': branch}) if branch else ''
     request = urllib.request.Request(
         f'https://app.testrigor.com/api/v1/apps/{suite}/status{query}',
-        headers={'auth-token': token, 'Accept': 'application/json'})
+        headers={'auth-token': token, 'Accept': 'application/json',
+                 'User-Agent': 'ofbiz-e2e-ci/1.0'})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             code = response.status
