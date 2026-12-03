@@ -2,6 +2,12 @@
 
 ## Workflows
 
+- `e2e-tests.yml`
+  Optional browser coverage, source-built demo instance and testRigor tunnel.
+  Trigger: manual dispatch on the default branch only, with explicit opt-in and
+  configured suite/token; missing configuration skips E2E. Advisory, with no
+  push/PR/schedule activation. See [E2E CI notes](../tests/E2E/CI.md).
+
 - `gradle.yml`  
   Build and checks (style, Javadoc)  
   → Trigger: push / PR on `trunk` and `release*`

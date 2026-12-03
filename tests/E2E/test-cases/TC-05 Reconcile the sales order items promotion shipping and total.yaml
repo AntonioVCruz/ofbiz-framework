@@ -1,0 +1,34 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements. See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership. The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License. You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied. See the License for the
+# specific language governing permissions and limitations
+# under the License.
+customSteps: |
+  ofbiz-open-order-manager
+  click "Find Orders"
+  enter "DEMO10090" into "Order ID"
+  click "Lookup Order(s)"
+  click link "DEMO10090"
+  check that page contains "DEMO10090"
+  check that page contains "DemoCustomer"
+  check that page contains "GZ-2644"
+  check that page contains "Round Gizmo"
+  // 2 * 38.40 - 38.40 promotion + 12.45 shipping = 50.85.
+  check that page contains "-$38.40" to the right of "Test $ off products in categories"
+  check that page contains "$38.40" to the right of "Items SubTotal"
+  check that page contains "$12.45" to the right of "Total Shipping and Handling"
+  check that page contains "$0.00" to the right of "Total Sales Tax"
+  check that page contains "$50.85" to the right of "Total Due"
+  ofbiz-sign-out
+labels: [ofbiz-core, orders, totals]
