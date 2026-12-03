@@ -30,7 +30,10 @@ The job checks out the default branch and uses the existing installer to build
 that exact committed source with the Dockerfile's digest-pinned JDK 25 base.
 The Docker `demo` target supplies isolated synthetic demo data. Port 8443 binds
 only to loopback. CLI 3.0.0 on Node 22.15.0 opens the localhost tunnel, using the
-same application URL and fixed tunnel port as the local/cloud development loop.
+same fixed tunnel port as the local/cloud development loop. CI starts at
+`/catalog/control/login`, which returns the login form with HTTP 200; the
+authenticated `/catalog/control/main` route can return HTTP 401 before login,
+which Chrome may display as an error page.
 The container name is unique per run/attempt; each hosted runner starts fresh.
 The source and harness SHAs, harness file hashes and actual image ID are saved.
 

@@ -153,7 +153,7 @@ def main():
             variables.write_text(json.dumps({'ofbizUsername': 'admin', 'ofbizPassword': 'ofbiz'}))
             variables.chmod(0o600)
             command = ['testrigor', 'test-suite', 'run', suite,
-                       '--localhost', '--url', 'https://localhost:8443/catalog/control/main',
+                       '--localhost', '--url', 'https://localhost:8443/catalog/control/login',
                        '--branch', branch, '--commit', revision,
                        '--test-cases-path', 'tests/E2E/{test-cases,guides}/*.yaml',
                        '--rules-path', 'tests/E2E/rules/*.txt',
