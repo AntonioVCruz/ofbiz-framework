@@ -49,4 +49,4 @@ customSteps: |
   // Move away from search dropdowns before scrolling to the profile menu.
   hover over "Find Work Effort"
   ofbiz-sign-out
-labels: [ofbiz-guide, work-effort, writes]
+labels: [ofbiz-guide, work-effort, writes, ofbiz-page-load-recovery]

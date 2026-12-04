@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       cases:
-        description: 'Optional JSON mapping of exact case names to suite UUIDs; {} runs all cases'
+        description: 'Optional JSON name-to-UUID map for TC-05 and GUIDE-01; {} runs all cases'
         required: false
         default: '{}'
         type: string

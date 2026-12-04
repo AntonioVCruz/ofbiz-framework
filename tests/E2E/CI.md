@@ -94,12 +94,16 @@ an approved setup operation before dispatch; unknown suite statuses fail closed.
 ## Concurrency, results and limits
 
 Manual dispatch runs all supplied cases by default. For a focused investigation,
-the optional `cases` input accepts a JSON object mapping exact case filenames
-(without `.yaml`) to their UUIDs in the configured suite. Use the current suite's
+the optional `cases` input accepts a JSON object mapping the TC-05 and GUIDE-01
+case filenames (without `.yaml`) to their UUIDs in the configured suite. Include
+both cases. Use the current suite's
 UUIDs; they are not portable between suites. Unknown names, invalid or repeated
 UUIDs, missing executions and mismatched JUnit identities fail closed. The CLI
-receives repeated `--test-case-uuid` arguments; no saved case is disabled or
-deleted. Review the matching remote case/flow results as well as JUnit.
+uses the pair's `ofbiz-page-load-recovery` label; no saved case is disabled or
+deleted. UUID arguments alone did not restrict an observed file-bearing branch
+run. Label-filtered JUnit may use `Test Case UUID=...` names: the runner accepts
+that format only when its UUID matches the explicit selection. Missing UUIDs
+still fail closed. Review the matching remote case/flow results as well as JUnit.
 
 The `runs` input defaults to one execution. Selecting three runs the same scope
 three times against the same job-owned container and image, with separate

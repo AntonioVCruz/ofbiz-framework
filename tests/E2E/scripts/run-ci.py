@@ -38,8 +38,11 @@ def sanitized(text, token):
     return re.sub(r'(https?://[^\s?]+)\?[^\s]+', r'\1?[QUERY OMITTED]', text)
 
 
-def status(suite, token, branch=None):
-    query = '?' + urllib.parse.urlencode({'branchName': branch}) if branch else ''
+def status(suite, token, branch=None, labels=None):
+    parameters = {'branchName': branch} if branch else {}
+    if labels:
+        parameters['labels'] = ','.join(labels)
+    query = '?' + urllib.parse.urlencode(parameters) if parameters else ''
     request = urllib.request.Request(
         f'https://app.testrigor.com/api/v1/apps/{suite}/status{query}',
         headers={'auth-token': token, 'Accept': 'application/json',
@@ -77,6 +80,9 @@ def selected_cases(files, selection):
         return [path.stem for path in files], []
     if any(name not in available for name in selection):
         raise RuntimeError('Selected case names must match the checked-out case files')
+    recovery = {path.stem for path in files if path.name.startswith(('TC-05 ', 'GUIDE-01 '))}
+    if len(recovery) != 2 or set(selection) != recovery:
+        raise RuntimeError('Focused selection must contain both TC-05 and GUIDE-01')
     identities = list(selection.values())
     if any(not isinstance(value, str) or not re.fullmatch(
             r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', value)
@@ -87,14 +93,14 @@ def selected_cases(files, selection):
     return list(selection), identities
 
 
-def junit_result(path, expected, started):
+def junit_result(path, expected, started, selection=None):
     if not path.is_file() or path.stat().st_mtime < started:
         raise RuntimeError('A fresh JUnit report is required')
     tree = ET.parse(path)
     cases = list(tree.iter('testcase'))
     totals = {kind: len(list(tree.iter(tag))) for kind, tag in (
         ('tests', 'testcase'), ('failures', 'failure'), ('errors', 'error'), ('skipped', 'skipped'))}
-    if Counter(case.get('name') for case in cases) != Counter(expected):
+    if len(cases) != len(expected):
         raise RuntimeError('JUnit case names or execution multiplicity differ from the supplied scope')
     if any(totals[key] for key in ('failures', 'errors', 'skipped')):
         raise RuntimeError('JUnit reports failures, errors or skipped executions')
@@ -107,12 +113,21 @@ def junit_result(path, expected, started):
     if any(case.get('status') != 'success' for case in cases):
         raise RuntimeError('JUnit contains a non-success execution')
     identities = []
+    selected_names = {identity.lower(): name for name, identity in (selection or {}).items()}
     for case in cases:
         uuid = next((p.get('value') for p in case.iter('properties')
                      if p.get('name') == 'testCaseUuid'), None)
         if not uuid:
             raise RuntimeError('JUnit is missing a case identity')
-        identities.append({'name': case.get('name'), 'uuid': uuid})
+        name = case.get('name')
+        if selection:
+            selected_name = selected_names.get(uuid.lower())
+            if selected_name is None or name not in (selected_name, 'Test Case UUID=' + uuid):
+                raise RuntimeError('JUnit case identities differ from the explicitly selected scope')
+            name = selected_name
+        identities.append({'name': name, 'uuid': uuid})
+    if Counter(case['name'] for case in identities) != Counter(expected):
+        raise RuntimeError('JUnit case names or execution multiplicity differ from the supplied scope')
     if len({case['uuid'] for case in identities}) != len(identities):
         raise RuntimeError('JUnit repeats a case identity')
     task = next((p.get('value') for p in tree.iter('properties')
@@ -146,6 +161,7 @@ def main():
     files += sorted((root / 'tests/E2E/guides').glob('*.yaml'))
     selection = json.loads(os.environ.get('OFBIZ_E2E_CASES', '{}'))
     expected, selected_ids = selected_cases(files, selection)
+    labels = ['ofbiz-page-load-recovery'] if selected_ids else []
     if not expected or len(set(expected)) != len(expected):
         raise RuntimeError('The supplied case scope is empty or ambiguous')
     metadata = {
@@ -153,6 +169,7 @@ def main():
         'branch': branch, 'cliVersion': '3.0.0', 'nodeVersion': '22.15.0',
         'expectedCases': expected, 'expectedExecutions': len(expected),
         'selectedCaseIds': selection,
+        'selectedLabels': labels,
         'targetUrl': 'https://127.0.0.1:8443/catalog/control/login',
         'runtimeSettings': {'useParallelCombinator': False},
         'harnessFileHashes': {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -184,8 +201,8 @@ def main():
                        '--variables-path', str(variables),
                        '--min-port', '49187', '--max-port', '49187',
                        '--junit-report-save-path', str(report)]
-            for identity in selected_ids:
-                command.extend(['--test-case-uuid', identity])
+            if labels:
+                command.extend(['--labels', ','.join(labels)])
             # Check again immediately before the CLI, which otherwise can cancel an active run.
             for selected in (None, branch):
                 code, body = status(suite, token, selected)
@@ -219,12 +236,12 @@ def main():
                     element.set(key, sanitized(value, token))
             tree.write(report, encoding='utf-8', xml_declaration=True)
         if exit_code == 0:
-            result = junit_result(report, expected, started)
+            result = junit_result(report, expected, started, selection)
             if selection and {case['name']: case['uuid'].lower() for case in result['cases']} != {
                     name: identity.lower() for name, identity in selection.items()}:
                 raise RuntimeError('JUnit case identities differ from the explicitly selected scope')
             metadata['junit'] = result
-            code, remote = status(suite, token, branch)
+            code, remote = status(suite, token, branch, labels)
             if code != 200 or run_id(remote) != result['runId'] or result['runId'] in previous_runs:
                 raise RuntimeError('Final remote status/run identity does not match JUnit')
             metadata['runUrl'] = f'https://app.testrigor.com/test-suites/{suite}/runs/{result["runId"]}'
