@@ -143,6 +143,7 @@ That five-run evidence covers TC-01 on its original source, harness and
 environment. The complete-set three-run branch evidence covers the finalized
 cases, rules and settings on the same source-built local demo environment, using CLI
 3.0.0 and Chrome desktop. Exact run IDs, file hashes and cleanup screenshots
-remain in the operator's private evidence. Other browsers, release deployments
-and hosted CI remain unverified.
+remain in the operator's private evidence. The [CI guide](CI.md) records one
+verified hosted run of all 13 cases; a hosted three-run streak is not established.
+Other browsers and release deployments remain unverified.
 Keep private reports, connection details and run evidence outside this repository.

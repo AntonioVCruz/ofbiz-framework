@@ -38,9 +38,13 @@ The container name is unique per run/attempt; each hosted runner starts fresh.
 The source and harness SHAs, harness file hashes and actual image ID are saved.
 
 Local source-build, login-form probes and cloud Chrome execution through this
-tunnel were verified during development. **GitHub-hosted execution and its
-runner networking are unverified until an explicitly approved hosted run.**
-Building/probing a container alone does not prove browser connectivity.
+tunnel were verified during development. GitHub-hosted execution was verified
+once in [fork run 47231145848](https://github.com/AntonioVCruz/ofbiz-framework/actions/runs/47231145848),
+against source/harness `aeca80fecca7e08b180d5b91159f3dcf45ba957e`.
+All 13 cases passed with CLI exit 0, JUnit 13/0/0/0, matching remote case/flow
+identities, no reported step warnings/errors, and reviewed guide cleanup.
+This establishes one hosted pass, not a three-run hosted reliability streak.
+Other runners and environments remain unverified.
 
 The workflow runs in testRigor branch mode with `--branch` and `--commit`.
 These options select branch execution; they are not metadata-only annotations.
@@ -127,4 +131,5 @@ ownership label. No shared development instance or suite is reset.
 To disable, set `OFBIZ_E2E_ENABLED=false`. Revoke/rotate the token through its
 holder when removing access; remove the optional workflow/configuration through
 the normal reviewed contribution process. No secret or automation was activated
-as part of preparing these files.
+as part of preparing these files. The linked fork validation used separately
+approved publication, configuration and manual execution.
