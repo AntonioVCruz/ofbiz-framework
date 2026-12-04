@@ -8,24 +8,24 @@
   configured suite/token; missing configuration skips E2E. Advisory, with no
   push/PR/schedule activation. See [E2E CI notes](../tests/E2E/CI.md).
 
-- `gradle.yml`  
-  Build and checks (style, Javadoc)  
+- `gradle.yml` <br />
+  Build and checks (style, Javadoc) <br />
   → Trigger: push / PR on `trunk` and `release*`
 
-- `codeql-analysis.yml`  
-  Security analysis (Java + JavaScript)  
+- `codeql-analysis.yml` <br />
+  Security analysis (Java + JavaScript) <br />
   → Trigger: push / PR (except Dependabot PRs) + weekly on `trunk` and `release*`, skipped when only documentation or setup files change
 
-- `docker-image.yml`  
-  Build and push images to `ghcr.io/apache/ofbiz`, only if the `DO_DOCKER_PUSH` variable is `true`  
+- `docker-image.yml` <br />
+  Build and push images to `ghcr.io/apache/ofbiz`, only if the `DO_DOCKER_PUSH` variable is `true` <br />
   → Trigger: push on `trunk` / `release*` + tags; a new push cancels the running build of the same branch
 
-- `dependency-review.yml`  
-  Vulnerability scanning for dependencies in PRs  
+- `dependency-review.yml` <br />
+  Vulnerability scanning for dependencies in PRs <br />
   → Trigger: all PRs
 
-- `scorecard.yml`  
-  OpenSSF security scorecard  
+- `scorecard.yml` <br />
+  OpenSSF security scorecard <br />
   → Trigger: `trunk` + weekly
 
 - `asf-allowlist-check.yml`
@@ -34,13 +34,17 @@
 
 - `pr-type-label.yml`
   Sets the type label (`bug`, `enhancement`, `feature`, `documentation`) of a PR from its title prefix (Fixed, Improved, Implemented, Documented), so that `release.yml` can group the release notes, and the `dependencies` label to the PRs titled "Bump ...", and the `release_branch` label to the PRs to a `release*` branch (removed if a PR is retargeted to `trunk`)
-  → Trigger: PR opened, reopened, retitled or retargeted on `trunk` and `release*` + manual run to label merged PRs
+  → Trigger: completion of `pr-label-signal.yml` (workflow_run) + manual run to label merged PRs
+
+- `pr-label-signal.yml`
+  Does nothing but run, with no permissions, so that `pr-type-label.yml` runs after it with the write token it needs to label PRs from forks. ASF Infra disabled `pull_request_target` (see the [ASF GitHub Actions policy](https://infra.apache.org/github-actions-policy.html))
+  → Trigger: PR opened, reopened, retitled or retargeted on `trunk` and `release*`, except Dependabot PRs
 
 ### Workflow behavior
 
-- `push` → uses the workflow from the target branch  
-- `pull_request` → uses the workflow from the source branch  
-- `pull_request_target` → always uses the workflow from `trunk` (default branch)
+- `push` → uses the workflow from the target branch <br />
+- `pull_request` → uses the workflow from the source branch <br />
+- `workflow_run` → always uses the workflow from `trunk` (default branch)
 - `schedule` → always uses `trunk`
 
 Workflows are maintained on all branches (`trunk` and `release*`) using the same triggers.

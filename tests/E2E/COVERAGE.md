@@ -104,6 +104,15 @@ by `test-cases/*.yaml`: TC-01 retains `ofbiz-smoke`, while added cases use
 `ofbiz-core`. Guides live under `guides/` and use `ofbiz-guide`. Do not glob every
 YAML file indiscriminately, which would include the settings file.
 
-Expanded cloud execution needs a new approved scope. The remaining Phase 3 run
-authorization covers TC-01 only. No hosted CI, remote content sync, publication,
-new deployment or data reset is implied by local drafts.
+The evidence above applies to the recorded application revision and environment.
+One later hosted run passed all 13 cases; see [the CI evidence](CI.md).
+Later upstream revisions and release deployments require separate browser
+verification. Historical passes do not establish their compatibility.
+See [the final check notes](README.md#final-source-and-release-checks) for the
+later trunk-snapshot pass and interrupted release attempt, recorded separately
+from the original reliability evidence.
+
+The [completed follow-up checks](README.md#completed-follow-up-verification)
+record clean full-scope passes on pinned upstream 2951ea3fe6 and source-built
+release24.09.09, separately from the earlier interrupted attempt and original
+three-run reliability evidence.

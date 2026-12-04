@@ -145,5 +145,38 @@ cases, rules and settings on the same source-built local demo environment, using
 3.0.0 and Chrome desktop. Exact run IDs, file hashes and cleanup screenshots
 remain in the operator's private evidence. The [CI guide](CI.md) records one
 verified hosted run of all 13 cases; a hosted three-run streak is not established.
-Other browsers and release deployments remain unverified.
+The final check notes below record a later trunk pass and interrupted release
+attempt. Other browsers and untested revisions remain unverified.
 Keep private reports, connection details and run evidence outside this repository.
+
+## Final source and release checks
+
+### Completed follow-up verification
+
+Both separately approved final runs passed all 13 cases on 2026-12-04, using
+harness 161394b9687c7b37367d0b973a6350d6e64d26fd. Each had CLI exit 0, fresh JUnit
+13/0/0/0, exact remote case/flow identities, no reported step warnings/errors and
+inspected guide cleanup.
+
+| Target | Source | Run | Result |
+|---|---|---|---|
+| release24.09.09 | 71067f24d15fb567b00af4dedba5b6a626d2051b | [GSiAnJ6i6yRf7ZuAg](https://app.testrigor.com/test-suites/9bxjjNeZwawZsWhtY/runs/GSiAnJ6i6yRf7ZuAg) | CLI 0; JUnit 13/0/0/0 |
+| newer-trunk | 2951ea3fe6674480383135e62de62e535486f876 | [QE9nognZX4qZ7LZK6](https://app.testrigor.com/test-suites/9bxjjNeZwawZsWhtY/runs/QE9nognZX4qZ7LZK6) | CLI 0; JUnit 13/0/0/0 |
+
+These are individual compatibility passes, not new three-run reliability streaks.
+The release check covers a source build of the official tag, not a published
+binary. Chrome desktop, English demo data and the documented certificate/retry
+settings were used. Other browsers, configurations and later revisions require
+separate verification.
+
+Verified saved case IDs/bodies, rule bodies, login variables and exported settings
+matched the pre-run snapshot. The local CLI/tunnel worker used manually started,
+one-off Windows scheduler tasks with durable completion records.
+
+Earlier evidence remains separate: trunk snapshot c149e3fac7 passed in run
+AfGQP2qYkSLsh2qbB. The first release attempt NQq3FsBYMfGcuz9sE was interrupted
+when a local runner restart stopped its tunnel; TC-01/TC-02 screenshots show
+ERR_TUNNEL_CONNECTION_FAILED. That attempt ended 11 Passed / 2 Failed with
+recovered JUnit 13/2/0/0 and unavailable CLI exit status. Its guide cleanup was
+reviewed, but it is not counted as a clean pass or combined with the successful
+follow-up. Historical reports retain their original targets and outcomes.
