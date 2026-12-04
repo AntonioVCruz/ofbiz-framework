@@ -39,7 +39,11 @@ customSteps: |
   click "Close"
   click "Delete" to the right of stored value "updatedWorkName"
   accept alert
-  reload
+  // Query persisted results again instead of reloading a completed form action.
+  click 2nd "Work Effort"
+  check that page contains "Find Work Effort"
+  click "Search"
+  check that page contains "Search Results"
   check that page doesn't contain stored value from "updatedWorkName"
   check that page doesn't contain stored value from "ownWorkName"
   // Move away from search dropdowns before scrolling to the profile menu.

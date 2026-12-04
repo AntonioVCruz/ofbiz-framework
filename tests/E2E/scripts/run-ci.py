@@ -67,6 +67,26 @@ def run_id(body):
     return match.group(1) if match else None
 
 
+def selected_cases(files, selection):
+    available = {path.stem for path in files}
+    if len(available) != len(files):
+        raise RuntimeError('The supplied case files have ambiguous names')
+    if not isinstance(selection, dict):
+        raise RuntimeError('Case selection must be a JSON object mapping names to UUIDs')
+    if not selection:
+        return [path.stem for path in files], []
+    if any(name not in available for name in selection):
+        raise RuntimeError('Selected case names must match the checked-out case files')
+    identities = list(selection.values())
+    if any(not isinstance(value, str) or not re.fullmatch(
+            r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', value)
+           for value in identities):
+        raise RuntimeError('Each selected case requires a valid testRigor case UUID')
+    if len(set(value.lower() for value in identities)) != len(identities):
+        raise RuntimeError('Selected case UUIDs must be unique')
+    return list(selection), identities
+
+
 def junit_result(path, expected, started):
     if not path.is_file() or path.stat().st_mtime < started:
         raise RuntimeError('A fresh JUnit report is required')
@@ -124,13 +144,16 @@ def main():
         raise RuntimeError('Refusing to reuse an existing JUnit path')
     files = sorted((root / 'tests/E2E/test-cases').glob('*.yaml'))
     files += sorted((root / 'tests/E2E/guides').glob('*.yaml'))
-    expected = [path.stem for path in files]
+    selection = json.loads(os.environ.get('OFBIZ_E2E_CASES', '{}'))
+    expected, selected_ids = selected_cases(files, selection)
     if not expected or len(set(expected)) != len(expected):
         raise RuntimeError('The supplied case scope is empty or ambiguous')
     metadata = {
         'suiteId': suite, 'sourceSha': revision, 'harnessSha': revision,
         'branch': branch, 'cliVersion': '3.0.0', 'nodeVersion': '22.15.0',
         'expectedCases': expected, 'expectedExecutions': len(expected),
+        'selectedCaseIds': selection,
+        'targetUrl': 'https://127.0.0.1:8443/catalog/control/login',
         'runtimeSettings': {'useParallelCombinator': False},
         'harnessFileHashes': {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
                               for path in sorted((root / 'tests/E2E').rglob('*')) if path.is_file()},
@@ -153,7 +176,7 @@ def main():
             variables.write_text(json.dumps({'ofbizUsername': 'admin', 'ofbizPassword': 'ofbiz'}))
             variables.chmod(0o600)
             command = ['testrigor', 'test-suite', 'run', suite,
-                       '--localhost', '--url', 'https://localhost:8443/catalog/control/login',
+                       '--localhost', '--url', metadata['targetUrl'],
                        '--branch', branch, '--commit', revision,
                        '--test-cases-path', 'tests/E2E/{test-cases,guides}/*.yaml',
                        '--rules-path', 'tests/E2E/rules/*.txt',
@@ -161,6 +184,8 @@ def main():
                        '--variables-path', str(variables),
                        '--min-port', '49187', '--max-port', '49187',
                        '--junit-report-save-path', str(report)]
+            for identity in selected_ids:
+                command.extend(['--test-case-uuid', identity])
             # Check again immediately before the CLI, which otherwise can cancel an active run.
             for selected in (None, branch):
                 code, body = status(suite, token, selected)
@@ -195,6 +220,9 @@ def main():
             tree.write(report, encoding='utf-8', xml_declaration=True)
         if exit_code == 0:
             result = junit_result(report, expected, started)
+            if selection and {case['name']: case['uuid'].lower() for case in result['cases']} != {
+                    name: identity.lower() for name, identity in selection.items()}:
+                raise RuntimeError('JUnit case identities differ from the explicitly selected scope')
             metadata['junit'] = result
             code, remote = status(suite, token, branch)
             if code != 200 or run_id(remote) != result['runId'] or result['runId'] in previous_runs:

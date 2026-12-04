@@ -23,7 +23,7 @@ name=${OFBIZ_E2E_NAME:-ofbiz-e2e-local}
 port=${OFBIZ_E2E_PORT:-8443}
 image="ofbiz-e2e-source:${revision:0:12}"
 label=org.apache.ofbiz.e2e.instance
-url="https://localhost:$port/catalog/control/main"
+url="https://127.0.0.1:$port/catalog/control/login"
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ $name =~ ^ofbiz-e2e-[a-z0-9-]+$ ]] || fail 'Instance name must start with ofbiz-e2e-.'

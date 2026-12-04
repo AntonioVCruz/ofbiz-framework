@@ -93,6 +93,25 @@ an approved setup operation before dispatch; unknown suite statuses fail closed.
 
 ## Concurrency, results and limits
 
+Manual dispatch runs all supplied cases by default. For a focused investigation,
+the optional `cases` input accepts a JSON object mapping exact case filenames
+(without `.yaml`) to their UUIDs in the configured suite. Use the current suite's
+UUIDs; they are not portable between suites. Unknown names, invalid or repeated
+UUIDs, missing executions and mismatched JUnit identities fail closed. The CLI
+receives repeated `--test-case-uuid` arguments; no saved case is disabled or
+deleted. Review the matching remote case/flow results as well as JUnit.
+
+The `runs` input defaults to one execution. Selecting three runs the same scope
+three times against the same job-owned container and image, with separate
+`run-1`, `run-2` and `run-3` artifacts. The loop stops on the first failed
+execution. The cloud step's existing 20-minute limit still applies; use a focused
+scope when repeating longer journeys. Three successful CLI/JUnit results still
+require remote diagnostic and cleanup review before a clean-streak claim.
+
+The CI start URL uses `127.0.0.1`, matching the installer's IPv4-only loopback
+binding. A three-run claim applies only to the exact selected scope, source,
+harness and configuration; a focused pass is not a full-suite pass.
+
 The repository concurrency group is stable for the suite ID, with active-run
 cancellation disabled. GitHub may still replace an older pending job with a
 newer pending one; dispatch is not a guaranteed FIFO queue. The group cannot
