@@ -170,7 +170,7 @@ def main():
         'expectedCases': expected, 'expectedExecutions': len(expected),
         'selectedCaseIds': selection,
         'selectedLabels': labels,
-        'targetUrl': 'https://127.0.0.1:8443/catalog/control/login',
+        'targetUrl': 'https://localhost:8443/catalog/control/login',
         'runtimeSettings': {'useParallelCombinator': False},
         'harnessFileHashes': {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
                               for path in sorted((root / 'tests/E2E').rglob('*')) if path.is_file()},

@@ -23,7 +23,7 @@ name=${OFBIZ_E2E_NAME:-ofbiz-e2e-local}
 port=${OFBIZ_E2E_PORT:-8443}
 image="ofbiz-e2e-source:${revision:0:12}"
 label=org.apache.ofbiz.e2e.instance
-url="https://127.0.0.1:$port/catalog/control/login"
+url="https://localhost:$port/catalog/control/login"
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ $name =~ ^ofbiz-e2e-[a-z0-9-]+$ ]] || fail 'Instance name must start with ofbiz-e2e-.'
@@ -56,7 +56,11 @@ ready() {
         # rendering output; it does not prove browser trust or a browser journey.
         # The authenticated controller intentionally returns 401 with its login
         # form. Do not mistake that expected status for a failed application.
-        if response=$(curl --silent --insecure --location --max-time 10 \
+        if response=$(curl --ipv4 --silent --noproxy '*' --insecure --location --max-time 10 \
+                --write-out $'\n%{http_code}' "$url") \
+            && [[ ${response##*$'\n'} =~ ^(200|401)$ ]] \
+            && [[ $response == *'name="USERNAME"'* && $response == *'name="PASSWORD"'* ]] \
+            && response=$(curl --ipv6 --silent --noproxy '*' --insecure --location --max-time 10 \
                 --write-out $'\n%{http_code}' "$url") \
             && [[ ${response##*$'\n'} =~ ^(200|401)$ ]] \
             && [[ $response == *'name="USERNAME"'* && $response == *'name="PASSWORD"'* ]]; then
@@ -74,8 +78,17 @@ up() {
         owned
         [[ $(docker inspect --format '{{.Image}}' "$name") == $(docker image inspect --format '{{.Id}}' "$image") ]] \
             || fail 'Existing instance uses a different image. Choose a new instance name and port.'
-        [[ $(docker port "$name" 8443/tcp) == "127.0.0.1:$port" ]] \
-            || fail 'Existing instance does not have the expected loopback-only port binding.'
+        ipv4=false
+        ipv6=false
+        while IFS= read -r binding; do
+            case $binding in
+                "127.0.0.1:$port") ipv4=true ;;
+                "[::1]:$port") ipv6=true ;;
+                *) fail 'Existing instance has an unexpected port binding.' ;;
+            esac
+        done <<< "$(docker port "$name" 8443/tcp)"
+        [[ $ipv4 == true && $ipv6 == true ]] \
+            || fail 'Existing instance needs both loopback bindings; choose a new instance name and port.'
         if [[ $(docker inspect --format '{{.State.Running}}' "$name") != true ]]; then
             docker start "$name" >/dev/null
         fi
@@ -92,7 +105,7 @@ up() {
             mounts+=(--mount "type=volume,source=$volume,target=/ofbiz/$directory")
         done
         MSYS_NO_PATHCONV=1 docker run --detach --name "$name" --label "$label=$name" \
-            --publish "127.0.0.1:$port:8443" "${mounts[@]}" "$image" >/dev/null
+            --publish "127.0.0.1:$port:8443" --publish "[::1]:$port:8443" "${mounts[@]}" "$image" >/dev/null
     fi
     ready
 }

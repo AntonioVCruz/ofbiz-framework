@@ -112,8 +112,12 @@ execution. The cloud step's existing 20-minute limit still applies; use a focuse
 scope when repeating longer journeys. Three successful CLI/JUnit results still
 require remote diagnostic and cleanup review before a clean-streak claim.
 
-The CI start URL uses `127.0.0.1`, matching the installer's IPv4-only loopback
-binding. A three-run claim applies only to the exact selected scope, source,
+The CI start URL uses `localhost`, matching the documented tunnel setup. The
+installer publishes both IPv4 and IPv6 loopback addresses, so either localhost
+address family reaches the same isolated container. An IPv4-literal start URL
+produced tunnel failures in the inspected cloud run and is not used. Neither
+binding exposes the demo on a non-loopback interface. A three-run claim applies
+only to the exact selected scope, source,
 harness and configuration; a focused pass is not a full-suite pass.
 
 The repository concurrency group is stable for the suite ID, with active-run
