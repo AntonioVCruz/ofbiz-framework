@@ -119,5 +119,5 @@ three-run reliability evidence.
 
 The [focused hosted remediation streak](README.md#focused-hosted-remediation-verification)
 verifies TC-05 and GUIDE-01 together three times on its recorded source/image.
-The [refreshed Phase 6 checks](README.md#refreshed-phase-6-status) track full-scope
-verification separately from that two-case reliability evidence.
+The [refreshed Phase 6 checks](README.md#refreshed-phase-6-status) record two clean full-13 compatibility passes separately from that two-case
+reliability evidence.

@@ -53,7 +53,8 @@ The image carries its source revision label. Plugins are not included unless
 present in that committed source.
 
 The default instance is `ofbiz-e2e-local` at
-`https://localhost:8443/catalog/control/main`, bound only to `127.0.0.1`.
+`https://localhost:8443/catalog/control/main`, bound to IPv4 `127.0.0.1`
+and IPv6 `::1` loopback addresses.
 Set `OFBIZ_E2E_NAME` and `OFBIZ_E2E_PORT` to create another isolated instance.
 Do not expose the demo environment. Its default account is documented in the
 project README. Keep connection variables and test credentials outside Git.
@@ -210,8 +211,33 @@ of the original generic page-load failures is not established.
 
 ## Refreshed Phase 6 status
 
-The updated contribution is prepared against upstream
-`60ca334481a9a83f94ec9b58eb81b9bae6719068`. Full-13 compatibility checks on that
-source and source-built release24.09.09 are pending. Historical passes above
-retain their original harness/source pins; they are not relabelled as passes
-for this refreshed contribution.
+| Target | Source | Cloud run | Result |
+|---|---|---|---|
+| release24.09.09 | 71067f24d15fb567b00af4dedba5b6a626d2051b | [eiebLBvf8e9RhiQBd](https://app.testrigor.com/test-suites/9bxjjNeZwawZsWhtY/runs/eiebLBvf8e9RhiQBd) | CLI 0; JUnit 13/0/0/0 |
+| current-trunk | 60ca334481a9a83f94ec9b58eb81b9bae6719068 | [3Q5uRqpKHjKvZncMw](https://app.testrigor.com/test-suites/9bxjjNeZwawZsWhtY/runs/3Q5uRqpKHjKvZncMw) | CLI 0; JUnit 13/0/0/0 |
+
+Both full-13 compatibility runs used executed harness `d227a736c050ec9c442f93575c5c9b557030ca9d`.
+Exact 13 case UUIDs, single Passed flows and fresh JUnit outcomes reconciled.
+No step diagnostics or retry metadata were reported. Same-run guide screenshots
+and passed cleanup assertions were reviewed; expired contact history remains.
+Complete exported saved case metadata, seven rule bodies, two synthetic login
+variables and settings were unchanged. CLI3.0.0/Node22.15.0, Chrome desktop,
+English synthetic demo, certificate validation IGNORE and preceding-click retries
+two/500 ms. Source-built release tag, not a published binary. These individual
+compatibility passes are separate from the hosted TC-05/GUIDE-01 three-run streak
+on source/harness15a97a5 and from historical full13 reliability evidence.
+
+The JDK25 local native mirror on d227a736c050ec9c442f93575c5c9b557030ca9d, upstream base 60ca334481a9a83f94ec9b58eb81b9bae6719068,
+with plugins df766fcb148f4edf75f020ab84b46eb923d89782, passed check, javadoc, loadAll and
+testIntegration. Unit XML:1105/0/0/12 skips; integration XML:723/0/0/0.
+Checkstyle and CodeNarc ran through Gradle. Applicable EOF/trailing-whitespace
+hooks, actionlint1.7.12 with ShellCheck0.11.0, installer ShellCheck with the
+existing SC1091 exclusion, Python syntax, YAML, license/links/whitespace and
+Gitleaks8.16.3 contribution-range checks passed. The unmodified aggregate
+pre-commit configuration was not run; Java/Ruby/JS file hooks were inapplicable.
+Native results are local validation, not actual upstream required PR checks.
+
+The later evidence-documentation commit changes no execution inputs from the
+executed harness. Historical failures and passes retain their original pins.
+No new full13 reliability streak is claimed. Contributor agreements, community
+feedback, activation ownership and actual upstream PR checks remain separate.
