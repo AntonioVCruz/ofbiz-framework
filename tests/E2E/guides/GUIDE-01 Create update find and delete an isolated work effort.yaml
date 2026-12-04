@@ -1,0 +1,48 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements. See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership. The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License. You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied. See the License for the
+# specific language governing permissions and limitations
+# under the License.
+customSteps: |
+  ofbiz-sign-in
+  generate from regex "ofbiz-guide-[a-z0-9]{16}", and save as "ownWorkName"
+  generate from regex "ofbiz-guide-updated-[a-z0-9]{16}", and save as "updatedWorkName"
+  click "Work Effort"
+  // Open the app's Work Effort search tab, then its create action.
+  // The global create action returns to Summary instead of refreshing this list.
+  click 2nd "Work Effort"
+  click 2nd "Create Work Effort"
+  enter stored value "ownWorkName" into "Name"
+  select "Task" from "Type"
+  select "[Task] Accepted" from "Status"
+  click "Save"
+  check that page contains stored value from "ownWorkName"
+  // Reopen the persisted record rather than trusting the save notification.
+  click "Update" to the right of stored value "ownWorkName"
+  check that input "Name" has value stored value "ownWorkName"
+  enter stored value "updatedWorkName" into "Name"
+  click "Save"
+  check that page contains stored value from "updatedWorkName"
+  click "Update" to the right of stored value "updatedWorkName"
+  check that input "Name" has value stored value "updatedWorkName"
+  click "Close"
+  click "Delete" to the right of stored value "updatedWorkName"
+  accept alert
+  reload
+  check that page doesn't contain stored value from "updatedWorkName"
+  check that page doesn't contain stored value from "ownWorkName"
+  // Move away from search dropdowns before scrolling to the profile menu.
+  hover over "Find Work Effort"
+  ofbiz-sign-out
+labels: [ofbiz-guide, work-effort, writes]
