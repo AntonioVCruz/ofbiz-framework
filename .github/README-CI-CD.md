@@ -2,24 +2,30 @@
 
 ## Workflows
 
-- `gradle.yml`  
-  Build and checks (style, Javadoc)  
+- `e2e-tests.yml`
+  Optional browser coverage, source-built demo instance and testRigor tunnel.
+  Trigger: manual dispatch on the default branch only, with explicit opt-in and
+  configured suite/token; missing configuration skips E2E. Advisory, with no
+  push/PR/schedule activation. See [E2E CI notes](../tests/E2E/CI.md).
+
+- `gradle.yml` <br />
+  Build and checks (style, Javadoc) <br />
   → Trigger: push / PR on `trunk` and `release*`
 
-- `codeql-analysis.yml`  
-  Security analysis (Java + JavaScript)  
+- `codeql-analysis.yml` <br />
+  Security analysis (Java + JavaScript) <br />
   → Trigger: push / PR (except Dependabot PRs) + weekly on `trunk` and `release*`, skipped when only documentation or setup files change
 
-- `docker-image.yml`  
-  Build and push images to `ghcr.io/apache/ofbiz`, only if the `DO_DOCKER_PUSH` variable is `true`  
+- `docker-image.yml` <br />
+  Build and push images to `ghcr.io/apache/ofbiz`, only if the `DO_DOCKER_PUSH` variable is `true` <br />
   → Trigger: push on `trunk` / `release*` + tags; a new push cancels the running build of the same branch
 
-- `dependency-review.yml`  
-  Vulnerability scanning for dependencies in PRs  
+- `dependency-review.yml` <br />
+  Vulnerability scanning for dependencies in PRs <br />
   → Trigger: all PRs
 
-- `scorecard.yml`  
-  OpenSSF security scorecard  
+- `scorecard.yml` <br />
+  OpenSSF security scorecard <br />
   → Trigger: `trunk` + weekly
 
 - `asf-allowlist-check.yml`
@@ -36,8 +42,8 @@
 
 ### Workflow behavior
 
-- `push` → uses the workflow from the target branch  
-- `pull_request` → uses the workflow from the source branch  
+- `push` → uses the workflow from the target branch <br />
+- `pull_request` → uses the workflow from the source branch <br />
 - `workflow_run` → always uses the workflow from `trunk` (default branch)
 - `schedule` → always uses `trunk`
 
